@@ -18,6 +18,9 @@ class DocumentParser:
         Extracts up to max_chars of text from a given file path.
         Handles .pdf, .docx, .xlsx, .txt, and extracts zip if compressed.
         """
+        if max_chars <= 0:
+            return ""
+
         if not file_path or not os.path.exists(file_path):
             return ""
 
