@@ -79,6 +79,8 @@ class NotificationFormatter:
         """
         deadline_str = activity.deadline.strftime("%d %b, %I:%M %p") if activity.deadline else "Upcoming"
         urgency_indicator = "🚨 URGENT" if hours_threshold <= 24 else "⏰"
+        portal_url = activity.portal_url
+        portal_link = f"\n🔗 *Portal Link:* {portal_url}" if portal_url and portal_url.strip() else ""
 
         return f"""{urgency_indicator} *Deadline Reminder ({hours_threshold}h Left)*
 
@@ -90,14 +92,15 @@ class NotificationFormatter:
 
 📋 *Status:* ⚠️ {activity.submission_status.value}
 
-⚠️ *Submit before the deadline to avoid late penalties!*
-🔗 *Portal Link:* {activity.portal_url}"""
+⚠️ *Submit before the deadline to avoid late penalties!*{portal_link}"""
 
     @staticmethod
     def format_status_change(activity: AcademicActivity, old_status: str, new_status: str) -> str:
         """
         Formats confirmation when submission status changes.
         """
+        portal_url = activity.portal_url
+        portal_link = f"\n🔗 {portal_url}" if portal_url and portal_url.strip() else ""
         if new_status in (
             SubmissionStatus.SUBMITTED.value,
             SubmissionStatus.LATE_SUBMITTED.value,
@@ -110,8 +113,7 @@ class NotificationFormatter:
 📋 *Status:* {new_status}
 🕒 *Timestamp:* {datetime.now().strftime('%d %B, %I:%M %p')}
 
-Great job completing this task!
-🔗 {activity.portal_url}"""
+Great job completing this task!{portal_link}"""
         else:
             return f"""⚠️ *Submission Status Alert*
 
@@ -119,8 +121,7 @@ Great job completing this task!
 🎯 *Task:* {activity.title}
 📋 *New Status:* {new_status} (Previously: {old_status})
 
-Please verify your portal submission immediately:
-🔗 {activity.portal_url}"""
+Please verify your portal submission immediately:{portal_link}"""
 
     @staticmethod
     def format_daily_summary(
