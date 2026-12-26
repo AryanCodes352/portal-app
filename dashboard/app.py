@@ -436,8 +436,12 @@ def create_dashboard_app(database: Database, monitor_agent=None) -> FastAPI:
         """Upload a draft file directly from browser and run the AI Rubric Auditor."""
         from engine.rubric_auditor import RubricAuditor, SUBMISSIONS_DIR
         
+        # Browsers may send a full path, and only Windows treats a backslash as a separator.
+        safe_filename = Path((draft_file.filename or "").replace("\\", "/")).name
+        if safe_filename in ("", ".."):
+            raise HTTPException(status_code=400, detail="The uploaded file needs a name.")
+
         SUBMISSIONS_DIR.mkdir(parents=True, exist_ok=True)
-        safe_filename = Path(draft_file.filename).name
         target_path = SUBMISSIONS_DIR / safe_filename
         
         content = await draft_file.read()
