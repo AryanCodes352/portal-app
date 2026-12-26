@@ -107,23 +107,28 @@ class AcademicAIAgent:
             lower = line.lower()
             if any(k in lower for k in keywords_task) and len(task_sentences) < 2:
                 task_sentences.append(line[:120])
-            elif any(k in lower for k in keywords_deliv) and len(deliverable_sentences) < 2:
+            if any(k in lower for k in keywords_deliv) and len(deliverable_sentences) < 2:
                 deliverable_sentences.append(line[:120])
-            elif any(k in lower for k in keywords_warn) and len(warning_sentences) < 1:
+            if any(k in lower for k in keywords_warn) and len(warning_sentences) < 1:
                 warning_sentences.append(line[:120])
 
-        summary_parts = []
-        if task_sentences:
-            summary_parts.append(f"📌 Task: {task_sentences[0]}")
-        else:
-            summary_parts.append(f"📌 Task: Overview of {activity.title} for {activity.course_name}.")
+        # One line can describe several requirements. Keep all matching labels
+        # while printing each selected excerpt only once.
+        summary_by_excerpt: Dict[str, List[str]] = {}
+
+        task = task_sentences[0] if task_sentences else f"Overview of {activity.title} for {activity.course_name}."
+        summary_by_excerpt.setdefault(task, []).append("📌 Task")
 
         if deliverable_sentences:
-            summary_parts.append(f"📦 Deliverable: {deliverable_sentences[0]}")
+            summary_by_excerpt.setdefault(deliverable_sentences[0], []).append("📦 Deliverable")
 
         if warning_sentences:
-            summary_parts.append(f"⚠️ Note: {warning_sentences[0]}")
-        elif activity.deadline:
+            summary_by_excerpt.setdefault(warning_sentences[0], []).append("⚠️ Note")
+
+        summary_parts = [
+            f"{' / '.join(labels)}: {excerpt}" for excerpt, labels in summary_by_excerpt.items()
+        ]
+        if not warning_sentences and activity.deadline:
             summary_parts.append(f"⏰ Due: {activity.deadline.strftime('%b %d, %I:%M %p')}")
 
         return "\n".join(summary_parts[:3])
