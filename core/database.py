@@ -288,7 +288,7 @@ class Database:
 
                 # Maintain notification history and local file path from DB if not overwritten
                 activity.first_notified_at = datetime.fromisoformat(existing["first_notified_at"]) if existing["first_notified_at"] else None
-                activity.reminders_sent = json.loads(existing["reminders_sent"] or "[]")
+                activity.reminders_sent = self._parse_reminders_sent(existing["reminders_sent"])
                 activity.first_seen_at = datetime.fromisoformat(existing["first_seen_at"])
                 
                 try:
@@ -383,12 +383,21 @@ class Database:
                          (notified_at.isoformat(), activity_id))
             conn.commit()
 
+    @staticmethod
+    def _parse_reminders_sent(value) -> List[int]:
+        """Return reminder history, treating malformed or non-list JSON as empty."""
+        try:
+            reminders = json.loads(value or "[]")
+        except (ValueError, TypeError):
+            return []
+        return reminders if isinstance(reminders, list) else []
+
     def record_reminder_sent(self, activity_id: str, hour_interval: int):
         with self._get_connection() as conn:
             cursor = conn.execute("SELECT reminders_sent FROM activities WHERE activity_id = ?", (activity_id,))
             row = cursor.fetchone()
             if row:
-                reminders = json.loads(row["reminders_sent"] or "[]")
+                reminders = self._parse_reminders_sent(row["reminders_sent"])
                 if hour_interval not in reminders:
                     reminders.append(hour_interval)
                     conn.execute("UPDATE activities SET reminders_sent = ? WHERE activity_id = ?",
@@ -430,7 +439,7 @@ class Database:
             first_seen_at=datetime.fromisoformat(row["first_seen_at"]),
             last_checked_at=datetime.fromisoformat(row["last_checked_at"]),
             first_notified_at=datetime.fromisoformat(row["first_notified_at"]) if row["first_notified_at"] else None,
-            reminders_sent=json.loads(row["reminders_sent"] or "[]")
+            reminders_sent=self._parse_reminders_sent(row["reminders_sent"])
         )
 
     # --- NOTIFICATION LOGS ---
