@@ -243,7 +243,10 @@ class GPAEngine:
         advice = []
         for c in courses_status:
             name = c.get("name", "Course")
-            att = c.get("attendance_pct", 100.0)
+            try:
+                att = float(c.get("attendance_pct", 100.0))
+            except (TypeError, ValueError):
+                att = 100.0
             is_fyp = c.get("is_fyp", False)
 
             if att < 75.0:
