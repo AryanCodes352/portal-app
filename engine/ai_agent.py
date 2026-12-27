@@ -49,6 +49,9 @@ class AcademicAIAgent:
                 return f"No document attached. {activity.title} in {activity.course_name}."
         else:
             text_content = DocumentParser.extract_text(target_file, max_chars=12000)
+            if not text_content or len(text_content.strip()) < 20:
+                if activity.description and len(activity.description.strip()) > 30:
+                    text_content = activity.description
 
         if not text_content or len(text_content.strip()) < 20:
             return f"Document uploaded for {activity.title}. Contents could not be textually extracted (scanned or binary)."
