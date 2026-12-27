@@ -172,6 +172,16 @@ Run these tests in a clean checkout without a personal `.env` file. You do not n
 
 ---
 
+## 🌟 Community & Contributing
+
+`portal-app` is maintained by [@haseeb786-code](https://github.com/haseeb786-code) and built with contributions from **30+ open-source developers** around the world!
+
+* Looking for a beginner-friendly Python PR? Browse our [`good first issue`](https://github.com/haseeb786-code/portal-app/labels/good%20first%20issue) tickets — every issue is reproducible offline with stdlib `unittest` and no credentials.
+* Have an idea or question? Join [GitHub Discussions](https://github.com/haseeb786-code/portal-app/discussions).
+* **Stay Updated:** If this project helped you or you enjoyed contributing, feel free to **⭐ Star the repo** and follow **[@haseeb786-code](https://github.com/haseeb786-code)** to catch new releases and open-source projects!
+
+---
+
 ## 📄 License
 
 Distributed under the [MIT License](LICENSE).
