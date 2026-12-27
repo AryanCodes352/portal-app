@@ -419,7 +419,12 @@ class OdoCustExtractor:
 
     def _parse_submission_status(self, text: str) -> SubmissionStatus:
         t = text.lower().strip()
-        if re.search(r"\b(?:(?:not|un)\s*submitted|not\s+completed|incomplete)\b", t):
+        if re.search(
+            r"\b(?:(?:not|un)\s*submitted"
+            r"|not\s+(?:completed|uploaded|received|checked|evaluated)"
+            r"|incomplete|unreceived|unchecked|unevaluated)\b",
+            t,
+        ):
             return SubmissionStatus.NOT_SUBMITTED
         if any(w in t for w in ["submitted", "uploaded", "done", "completed", "received"]):
             if "late" in t:
