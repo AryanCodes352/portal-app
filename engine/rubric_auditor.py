@@ -13,6 +13,7 @@ Can also be triggered on-demand via the dashboard API.
 """
 
 import os
+import re
 import time
 import logging
 import hashlib
@@ -213,7 +214,7 @@ class RubricAuditor:
         missing_items = []
         if missing_block:
             for line in missing_block.group(1).strip().split("\n"):
-                line = line.strip().lstrip("-").strip()
+                line = re.sub(r'^\s*(?:[-*•]|\d+[.)])\s*','',line).strip()
                 if meaningful_item(line):
                     missing_items.append(line)
 
@@ -222,7 +223,7 @@ class RubricAuditor:
         formatting_issues = []
         if fmt_block:
             for line in fmt_block.group(1).strip().split("\n"):
-                line = line.strip().lstrip("-").strip()
+                line = re.sub(r'^\s*(?:[-*•]|\d+[.)])\s*','',line).strip()
                 if meaningful_item(line):
                     formatting_issues.append(line)
 
