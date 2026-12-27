@@ -1,7 +1,6 @@
 import sys
 import types
-
-import pytest
+import unittest
 
 # Offline test: _parse_submission_status does not need BeautifulSoup.
 # Stub bs4 only if it is not installed, so importing core.extractor works.
@@ -20,25 +19,37 @@ except ImportError:
 from core.extractor import OdoCustExtractor  # noqa: E402
 from core.models import SubmissionStatus  # noqa: E402
 
-ext = OdoCustExtractor("https://odoo.cust.edu.pk")
+
+class ExtractorNegatedStatusTests(unittest.TestCase):
+    def setUp(self):
+        self.ext = OdoCustExtractor("https://odoo.cust.edu.pk")
+
+    def test_negated_is_not_submitted(self):
+        cases = [
+            "Not Submitted", "Unsubmitted", "Not Completed", "Incomplete",
+            "Not Uploaded", "Not Received", "Unreceived", "Not Checked",
+            "Unchecked", "Not Evaluated", "Unevaluated", "  NOT   UPLOADED ",
+        ]
+        for text in cases:
+            with self.subTest(text=text):
+                self.assertEqual(
+                    self.ext._parse_submission_status(text),
+                    SubmissionStatus.NOT_SUBMITTED,
+                )
+
+    def test_positive_still_works(self):
+        cases = [
+            ("Submitted", SubmissionStatus.SUBMITTED),
+            ("Uploaded", SubmissionStatus.SUBMITTED),
+            ("Late Submitted", SubmissionStatus.LATE_SUBMITTED),
+            ("Graded", SubmissionStatus.GRADED),
+            ("Checked", SubmissionStatus.GRADED),
+            ("Evaluated", SubmissionStatus.GRADED),
+        ]
+        for text, expected in cases:
+            with self.subTest(text=text):
+                self.assertEqual(self.ext._parse_submission_status(text), expected)
 
 
-@pytest.mark.parametrize("text", [
-    "Not Submitted", "Unsubmitted", "Not Completed", "Incomplete",
-    "Not Uploaded", "Not Received", "Unreceived", "Not Checked",
-    "Unchecked", "Not Evaluated", "Unevaluated", "  NOT   UPLOADED ",
-])
-def test_negated_is_not_submitted(text):
-    assert ext._parse_submission_status(text) == SubmissionStatus.NOT_SUBMITTED
-
-
-@pytest.mark.parametrize("text,expected", [
-    ("Submitted", SubmissionStatus.SUBMITTED),
-    ("Uploaded", SubmissionStatus.SUBMITTED),
-    ("Late Submitted", SubmissionStatus.LATE_SUBMITTED),
-    ("Graded", SubmissionStatus.GRADED),
-    ("Checked", SubmissionStatus.GRADED),
-    ("Evaluated", SubmissionStatus.GRADED),
-])
-def test_positive_still_works(text, expected):
-    assert ext._parse_submission_status(text) == expected
+if __name__ == "__main__":
+    unittest.main()
