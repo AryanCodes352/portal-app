@@ -16,6 +16,7 @@ import os
 import re
 import time
 import logging
+import math
 import hashlib
 from pathlib import Path
 from typing import Optional, Dict, List, Any
@@ -336,13 +337,22 @@ class RubricAuditor:
         """Formats a rubric audit result as a Telegram message."""
         esc = RubricAuditor._escape_markdown
         score = audit.get("coverage_score", 0)
+        if (
+            isinstance(score, bool)
+            or not isinstance(score, (int, float))
+            or (isinstance(score, float) and not math.isfinite(score))
+        ):
+            score = 0
         emoji = "🔴" if score < 50 else ("🟡" if score < 80 else "🟢")
-        missing = audit.get("missing_items", [])
-        fmt_issues = audit.get("formatting_issues", [])
+        draft_file = audit.get("draft_file") or ""
+        if not str(draft_file).strip():
+            draft_file = "Unknown"
+        missing = audit.get("missing_items") or []
+        fmt_issues = audit.get("formatting_issues") or []
 
         msg = (
             f"{emoji} *Pre-Submission Rubric Audit*\n"
-            f"📄 File: `{esc(audit.get('draft_file', 'Unknown'))}`\n"
+            f"📄 File: `{esc(draft_file)}`\n"
             f"📊 Coverage Score: *{score}/100*\n\n"
         )
 
@@ -356,5 +366,7 @@ class RubricAuditor:
             for issue in fmt_issues[:3]:
                 msg += f"  • {esc(issue)}\n"
 
-        msg += f"\n💬 _{esc(audit.get('audit_result', ''))}_ "
+        summary = esc(audit.get("audit_result"))
+        if summary.strip():
+            msg += f"\n💬 _{summary}_ "
         return msg.strip()
