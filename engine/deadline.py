@@ -1,6 +1,9 @@
 from datetime import datetime
 from typing import List, Tuple, Optional
-from core.models import AcademicActivity, SubmissionStatus, PriorityLevel, NotificationRecord
+from core.models import (
+    AcademicActivity, SubmissionStatus, PriorityLevel, NotificationRecord,
+    is_numeric_reminder_hour,
+)
 from core.database import Database
 
 class DeadlineEngine:
@@ -8,7 +11,9 @@ class DeadlineEngine:
         self.db = db
         if reminder_hours is None:
             reminder_hours = [72, 48, 24, 12, 6, 3, 1]
-        self.reminder_hours = sorted({h for h in reminder_hours if h > 0}, reverse=True)
+        self.reminder_hours = sorted(
+            {h for h in reminder_hours if is_numeric_reminder_hour(h) and h > 0}, reverse=True
+        )
 
     def evaluate_reminders(self) -> List[Tuple[AcademicActivity, int]]:
         """
@@ -41,11 +46,12 @@ class DeadlineEngine:
             # - remaining_hours <= T
             # - T has not been sent yet
             # - No strictly smaller interval S < T has been sent (time moves forward!)
+            sent_hours = [h for h in activity.reminders_sent if is_numeric_reminder_hour(h)]
             eligible_thresholds = []
             for threshold in self.reminder_hours:
-                if remaining_hours <= threshold and threshold not in activity.reminders_sent:
+                if remaining_hours <= threshold and threshold not in sent_hours:
                     # Check if any smaller threshold was already sent
-                    if not any(0 < s < threshold for s in activity.reminders_sent):
+                    if not any(0 < s < threshold for s in sent_hours):
                         eligible_thresholds.append(threshold)
 
             if eligible_thresholds:

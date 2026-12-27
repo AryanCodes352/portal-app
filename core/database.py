@@ -3,7 +3,10 @@ import json
 import os
 from datetime import datetime, timedelta
 from typing import List, Optional, Tuple, Dict, Any
-from core.models import AcademicActivity, Course, ActivityType, SubmissionStatus, PriorityLevel, NotificationRecord
+from core.models import (
+    AcademicActivity, Course, ActivityType, SubmissionStatus, PriorityLevel,
+    NotificationRecord, is_numeric_reminder_hour,
+)
 
 class Database:
     def __init__(self, db_path: str = "odocust_monitor.db"):
@@ -388,12 +391,14 @@ class Database:
 
     @staticmethod
     def _parse_reminders_sent(value) -> List[int]:
-        """Return reminder history, treating malformed or non-list JSON as empty."""
+        """Return numeric reminder history, treating malformed or non-list JSON as empty."""
         try:
             reminders = json.loads(value or "[]")
         except (ValueError, TypeError):
             return []
-        return reminders if isinstance(reminders, list) else []
+        if not isinstance(reminders, list):
+            return []
+        return [hour for hour in reminders if is_numeric_reminder_hour(hour)]
 
     def record_reminder_sent(self, activity_id: str, hour_interval: int):
         with self._get_connection() as conn:
