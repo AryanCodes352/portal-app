@@ -165,7 +165,10 @@ class Database:
         """
         Inserts or updates a course and tracks changes in attendance percentage.
         Returns: (course, old_attendance, new_attendance)
+        Raises ValueError if attendance_pct is not a finite number from 0 to 100.
         """
+        if not 0.0 <= course.attendance_pct <= 100.0:
+            raise ValueError("attendance_pct must be a finite number from 0 to 100")
         with self._get_connection() as conn:
             cursor = conn.execute("SELECT attendance_pct FROM courses WHERE course_id = ?", (course.course_id,))
             existing = cursor.fetchone()
