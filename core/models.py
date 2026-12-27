@@ -3,6 +3,10 @@ from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import Optional, List, Dict, Any
 
+def is_numeric_reminder_hour(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
 class ActivityType(str, Enum):
     ASSIGNMENT = "Assignment"
     PROJECT = "Project"
